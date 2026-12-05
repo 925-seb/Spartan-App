@@ -17,7 +17,7 @@ const C = "Confirm location";
 const SAMPLE = [
   // Academic Resources
   { name: "Dr. Martin Luther King, Jr. Library", url: "https://library.sjsu.edu/", category: "Academic Resources", location: "Dr. Martin Luther King, Jr. Library", description: "Books, journals and study spaces for SJSU students.", tags: ["study-groups", "research"] },
-  { name: "Tutoring Services", url: "https://www.sjsu.edu/tutoring/", category: "Academic Resources", location: C, description: "Tutoring in many subjects to help students succeed academically.", tags: ["study-groups", "computer-science", "engineering", "biology", "business"] },
+  { name: "Tutoring Services", url: "https://www.sjsu.edu/tutoring/", category: "Academic Resources", location: C, description: "Tutoring in many subjects to help students succeed academically. Study resources: https://www.sjsu.edu/tutoring/resources/index.php", tags: ["study-groups", "computer-science", "engineering", "biology", "business"] },
   { name: "Counseling Services", url: "https://www.sjsu.edu/wellness/access-services/counseling/index.php", category: "Academic Resources", location: "Student Wellness Center", description: "Mental health support and counseling for students who need it.", tags: ["first-gen", "transfer-community", "commuter-life"] },
   // Student Services
   { name: "Student Health Center", url: "https://www.sjsu.edu/wellness/access-services/make-an-appointment.php", category: "Student Services", location: "Student Wellness Center", description: "Medical services, including health screenings and vaccinations. The link opens appointment booking.", tags: ["nursing-health", "fitness"] },
@@ -25,8 +25,8 @@ const SAMPLE = [
   { name: "Financial Aid Office", url: "https://www.sjsu.edu/faso/", category: "Student Services", location: C, description: "Guidance on scholarships, grants and loans, including FAFSA questions. Contact page: https://www.sjsu.edu/faso/about/contact-us.php", tags: ["first-gen", "transfer-community", "commuter-life"] },
   { name: "Educational Opportunity Program (EOP)", url: "https://www.sjsu.edu/eop/", category: "Student Services", location: C, description: "Advising and support, including help navigating financial aid. Raised in the team survey.", tags: ["first-gen", "transfer-community"] },
   { name: "SJSU Cares (basic needs and food support)", url: "https://www.sjsu.edu/sjsucares/index.php", category: "Student Services", location: C, description: "Basic-needs support, including food assistance. Students mentioned the food pantry in the team survey.", tags: ["commuter-life", "first-gen", "cooking"] },
-  { name: "Study Abroad Office", category: "Student Services", location: C, description: "Help planning a semester or year abroad. Survey respondents found these steps hard to navigate alone.", tags: ["study-abroad"] },
-  { name: "Transit pass (Clipper card)", category: "Student Services", location: "Student Union (confirm)", description: "Student transit pass for commuters. Raised in the team survey.", tags: ["commuter-life"] },
+  { name: "Study Abroad Office", url: "https://www2.sjsu.edu/socsci-ssc/student-resources/study-abroad.php", category: "Student Services", location: C, description: "Help planning a semester or year abroad, from the Social Sciences Success Center's study abroad guide. Survey respondents found these steps hard to navigate alone.", tags: ["study-abroad"] },
+  { name: "Transit pass (Clipper card)", url: "https://www.sjsu.edu/as/departments/transportation-solutions/index.php", category: "Student Services", location: "Student Union (confirm)", description: "Associated Students Transportation Solutions: student transit pass (Clipper) and commuter options. Raised in the team survey.", tags: ["commuter-life"] },
   { name: "Associated Students student resources", url: "https://sjsu.edu/as/resources/student-resources.php", category: "Student Services", location: C, description: "Associated Students' list of programs and services for students.", tags: ["commuter-life", "campus-events", "first-gen", "transfer-community"] },
   // Campus Facilities
   { name: "Dining Options", category: "Campus Facilities", location: "Dining halls and cafes across campus", description: "Dining halls and cafes for meals between classes.", tags: ["cooking", "campus-events", "commuter-life"] },
@@ -35,8 +35,8 @@ const SAMPLE = [
   // Clubs & Organizations
   { name: "Student organizations directory", category: "Clubs & Organizations", location: "Student Union (confirm)", description: "Find registered clubs by interest, from outdoor and cultural clubs to faith-based and gaming groups. Survey respondents asked for club information in one place.", tags: ["hiking-outdoors", "cultural-clubs", "faith-spirituality", "gaming", "music", "anime-comics", "photography", "entrepreneurship", "volunteering"] },
   // Navigational Tools
-  { name: "Campus Map", category: "Navigational Tools", location: "Online", description: "Interactive map of academic buildings, parking and services.", tags: ["commuter-life", "transfer-community", "undecided"] },
-  { name: "Building Directories", category: "Navigational Tools", location: "Online", description: "Lists of departments and offices to help find specific locations on campus.", tags: ["undecided", "transfer-community"] },
+  { name: "Campus Map", url: "https://www.sjsu.edu/studentunion/services-resources/maps-directories.php", category: "Navigational Tools", location: "Online", description: "Maps of academic buildings, parking and services. Printable campus map (PDF, 2022 edition): https://www.sjsu.edu/enrollmentmanagement/docs/spring-2023/Campus-Map-060922.pdf", tags: ["commuter-life", "transfer-community", "undecided"] },
+  { name: "Building Directories", url: "https://www.sjsu.edu/studentunion/student-union/building-directory.php", category: "Navigational Tools", location: "Online", description: "Lists of departments and offices to help find specific locations, starting with the Student Union building directory.", tags: ["undecided", "transfer-community"] },
 ];
 
 const existing = (db.prepare("SELECT COUNT(*) AS n FROM resources").get() as { n: number }).n;
