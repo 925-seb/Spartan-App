@@ -1,0 +1,9 @@
+<ul class="list">
+<% items.forEach(r => { %>
+  <li class="card">
+    <h2><a href="/resources/<%= r.id %>"><%= r.name %></a></h2>
+    <p class="muted"><%= r.category %> · <%= r.location %></p>
+    <p><%= r.description %></p>
+  </li>
+<% }) %>
+</ul>

@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<a href="/resources?category=<%= encodeURIComponent(item.category) %>">← <%= item.category %></a>
+<section class="panel">
+  <h1><%= item.name %></h1>
+  <p><strong>Location:</strong> <%= item.location %></p>
+  <p><%= item.description %></p>
+  <% if (item.url) { %><p><a href="<%= item.url %>" rel="noopener noreferrer" target="_blank">Official page</a></p><% } %>
+  <ul class="chips"><% item.tags.forEach(t => { %><li class="chip"><%= interestLabel(t) %></li><% }) %></ul>
+</section>
+<%- include('partials/foot') %>

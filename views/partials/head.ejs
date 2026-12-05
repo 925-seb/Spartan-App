@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Spartan App</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">S</span> Spartan App</a>
+  <% if (user && user.verified) { %>
+  <nav aria-label="Main">
+    <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">Home</a>
+    <a href="/peers" class="<%= path.startsWith('/peers') ? 'active' : '' %>">Discover Peers</a>
+    <a href="/recommended" class="<%= path === '/recommended' ? 'active' : '' %>">For You</a>
+    <a href="/resources" class="<%= path.startsWith('/resources') ? 'active' : '' %>">Resources</a>
+    <a href="/profile" class="<%= path.startsWith('/profile') ? 'active' : '' %>">Profile</a>
+    <% if (user.role === 'leader' || user.role === 'admin') { %><a href="/leader" class="<%= path.startsWith('/leader') ? 'active' : '' %>">Orientation</a><% } %>
+    <% if (user.role === 'admin') { %><a href="/admin/resources">Directory</a><a href="/admin/pilot">Pilot</a><% } %>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Sign out</button></form>
+  </nav>
+  <% } %>
+</header>
+<main id="main" class="container">
+<% if (flash) { %><div class="notice success" role="status"><%= flash %></div><% } %>

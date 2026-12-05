@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<h1>Pilot metrics</h1>
+<p class="muted">Anonymous, aggregate counts for the 8-week pilot. No individual student data is shown.</p>
+<section class="grid three">
+  <div class="card stat"><span class="stat-label">Verified students</span><span class="stat-value"><%= report.users.verified || 0 %></span></div>
+  <div class="card stat"><span class="stat-label">Matching profiles</span><span class="stat-value"><%= report.users.profiles || 0 %></span></div>
+  <div class="card stat"><span class="stat-label">KR2 relevance (target ≥ 85%, n ≥ 100)</span>
+    <span class="stat-value <%= report.relevance.meetsTarget ? 'good' : '' %>"><%= (report.relevance.rate * 100).toFixed(1) %>%</span>
+    <span class="muted"><%= report.relevance.relevant %> of <%= report.relevance.total %> ratings</span></div>
+</section>
+<h2>KR1 onboarding activity by week</h2>
+<% const types = ['registered','verified','profile_saved','profile_skipped','matches_viewed','match_opened','resources_viewed','recommendations_viewed','profile_deleted'];
+   const weeks = [...new Set(report.weekly.map(w => w.week))]; %>
+<table class="table">
+  <thead><tr><th>Week</th><% types.forEach(t => { %><th><%= t.replace('_',' ') %></th><% }) %></tr></thead>
+  <tbody>
+  <% weeks.forEach(w => { %><tr><td><%= w %></td><% types.forEach(t => { const c = report.weekly.find(x => x.week === w && x.type === t); %><td><%= c ? c.n : 0 %></td><% }) %></tr><% }) %>
+  </tbody>
+</table>
+<p class="muted">KR1 compares weekly onboarding activity against the baseline captured before launch (target +35% over 8 weeks).</p>
+<%- include('../partials/foot') %>

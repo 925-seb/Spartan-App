@@ -1,0 +1,37 @@
+{
+  "name": "spartan-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Spartan App: privacy-first peer discovery and resource navigation for incoming SJSU students",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx watch --no-warnings src/server.ts",
+    "start": "tsx --no-warnings src/server.ts",
+    "seed": "tsx --no-warnings scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "load": "k6 run tests/load/discover-peers.k6.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

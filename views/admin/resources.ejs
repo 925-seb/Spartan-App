@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<div class="row"><h1>Resource directory</h1><a class="btn primary" href="/admin/resources/new">Add listing</a></div>
+<table class="table">
+  <thead><tr><th>Name</th><th>Category</th><th>Location</th><th>Tags</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% items.forEach(r => { %>
+    <tr class="<%= r.archived ? 'archived' : '' %>">
+      <td><%= r.name %></td><td><%= r.category %></td><td><%= r.location %></td>
+      <td><%= r.tags.map(interestLabel).join(', ') %></td>
+      <td><%= r.archived ? 'Archived' : 'Active' %></td>
+      <td class="actions">
+        <a href="/admin/resources/<%= r.id %>/edit">Edit</a>
+        <form method="post" action="/admin/resources/<%= r.id %>/archive" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="archived" value="<%= r.archived ? '0' : '1' %>">
+          <button class="link"><%= r.archived ? 'Restore' : 'Archive' %></button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>
