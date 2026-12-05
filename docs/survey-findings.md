@@ -45,7 +45,7 @@ Google search (most common), the SJSU website, SammyApp, one.SJSU, asking friend
 
 ## What would make it easier (Q8 themes)
 
-| Theme | Mentions | How Spartan App responds |
+| Theme | Mentions (approx.) | How Spartan App responds |
 |---|---|---|
 | One accurate, up-to-date place for resources and club info | 5 | Resource directory with admin upkeep (F-3, F-7) |
 | See other students' interests / be guided to clubs by interest | 4 | Interest profiles, peer matching, Recommended for You (F-1, F-2, F-3) |
