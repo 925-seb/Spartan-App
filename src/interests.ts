@@ -1,6 +1,7 @@
 /**
  * F-1: the fixed interest list students choose from.
- * PLACEHOLDER LIST: replace with the list from the team's student needs survey.
+ * Based on the team list plus survey signals (outdoor clubs, study abroad, campus events,
+ * commuter and transfer students). Extend after the incoming-student survey.
  */
 export interface Interest { id: string; label: string; kind: "academic" | "personal" }
 
@@ -19,13 +20,15 @@ export const INTERESTS: Interest[] = [
   { id: "study-groups", label: "Study Groups", kind: "academic" },
   { id: "research", label: "Undergraduate Research", kind: "academic" },
   { id: "career-internships", label: "Careers & Internships", kind: "academic" },
+  { id: "study-abroad", label: "Study Abroad", kind: "academic" },
   // Personal
   { id: "gaming", label: "Gaming", kind: "personal" },
   { id: "fitness", label: "Fitness & Gym", kind: "personal" },
   { id: "intramural-sports", label: "Intramural Sports", kind: "personal" },
   { id: "music", label: "Music", kind: "personal" },
   { id: "photography", label: "Photography", kind: "personal" },
-  { id: "hiking-outdoors", label: "Hiking & Outdoors", kind: "personal" },
+  { id: "hiking-outdoors", label: "Outdoors & Hiking", kind: "personal" },
+  { id: "campus-events", label: "Campus & Food Events", kind: "personal" },
   { id: "cooking", label: "Cooking & Food", kind: "personal" },
   { id: "volunteering", label: "Volunteering", kind: "personal" },
   { id: "cultural-clubs", label: "Cultural Clubs", kind: "personal" },
@@ -41,16 +44,13 @@ export const INTEREST_IDS = new Set(INTERESTS.map((i) => i.id));
 export const interestLabel = (id: string) => INTERESTS.find((i) => i.id === id)?.label ?? id;
 
 /**
- * F-3/F-7: resource categories.
- * PLACEHOLDER LIST: confirm with the Directory Administrator.
+ * F-3/F-7: resource categories, from the team's SJSU resource overview
+ * plus Clubs & Organizations, the top request in the survey.
  */
 export const CATEGORIES = [
-  "Academic Support",
-  "Health & Wellness",
-  "Career",
-  "Financial Aid",
+  "Academic Resources",
+  "Student Services",
+  "Campus Facilities",
   "Clubs & Organizations",
-  "Housing & Commuter",
-  "Identity & Community Centers",
-  "Tech & Library",
+  "Navigational Tools",
 ] as const;

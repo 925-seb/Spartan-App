@@ -3,7 +3,7 @@ import request from "supertest";
 import { setup } from "./helpers.js";
 import { DAY, MINUTE } from "../src/clock.js";
 
-const listing = { name: "Peer Mentors", category: "Academic Support", location: "Library 2F", description: "Mentoring", tags: ["study-groups"] };
+const listing = { name: "Peer Mentors", category: "Academic Resources", location: "Library 2F", description: "Mentoring", tags: ["study-groups"] };
 
 // US-08 Keep listings current · F-7 · UC-7
 describe("US-08 directory maintenance (TC-26, TC-27)", () => {
@@ -13,7 +13,7 @@ describe("US-08 directory maintenance (TC-26, TC-27)", () => {
     await admin.agent.post("/admin/resources").type("form").send({ _csrf: admin.csrf, ...listing }).expect(303);
     const student = await t.login("s@sjsu.edu");
     await student.agent.post("/profile").type("form").send({ _csrf: student.csrf, interests: ["study-groups"] });
-    expect((await student.agent.get("/resources?category=" + encodeURIComponent("Academic Support"))).text).toContain("Peer Mentors");
+    expect((await student.agent.get("/resources?category=" + encodeURIComponent("Academic Resources"))).text).toContain("Peer Mentors");
     expect((await student.agent.get("/recommended")).text).toContain("Peer Mentors");
   });
 
@@ -44,7 +44,7 @@ describe("US-08 directory maintenance (TC-26, TC-27)", () => {
     await admin.agent.post(`/admin/resources/${id}`).type("form").send({ _csrf: admin.csrf, ...listing, name: "Renamed Mentors" }).expect(303);
     await admin.agent.post(`/admin/resources/${id}/archive`).type("form").send({ _csrf: admin.csrf, archived: "1" }).expect(303);
     const s = await t.login("s@sjsu.edu");
-    const res = await s.agent.get("/resources?category=" + encodeURIComponent("Academic Support"));
+    const res = await s.agent.get("/resources?category=" + encodeURIComponent("Academic Resources"));
     expect(res.text).not.toContain("Renamed Mentors");
     expect(res.text).toContain("No resources found");
   });

@@ -1,7 +1,8 @@
 /**
  * Seeds the directory with SAMPLE listings and (with --demo) fake verified students.
- * The listings below are placeholders: the Directory Administrator must confirm every
- * name, location and description against official SJSU sources before the pilot.
+ * Listings come from the team's SJSU resource overview and the student survey.
+ * Entries marked "Confirm location" need a building and room from the Directory Administrator,
+ * and official https links should be added, before the pilot.
  */
 import { openDb } from "../src/db.js";
 import { loadConfig } from "../src/config.js";
@@ -12,18 +13,29 @@ import { saveProfile } from "../src/domain/profile.js";
 const config = loadConfig();
 const db = openDb(config.databasePath);
 
+const C = "Confirm location";
 const SAMPLE = [
-  { name: "Peer Connections", category: "Academic Support", location: "Verify location", description: "Peer tutoring and mentoring for SJSU courses.", tags: ["study-groups", "undecided", "first-gen"] },
-  { name: "Writing Center", category: "Academic Support", location: "Verify location", description: "One-on-one help with essays, reports and research papers.", tags: ["journalism-media", "study-groups"] },
-  { name: "Counseling and Psychological Services", category: "Health & Wellness", location: "Student Wellness Center (verify)", description: "Confidential counseling, workshops and crisis support for students.", tags: ["first-gen", "transfer-community", "commuter-life"] },
-  { name: "Spartan Recreation & Aquatic Center", category: "Health & Wellness", location: "Verify location", description: "Gym, pool, group fitness and intramural sports.", tags: ["fitness", "intramural-sports"] },
-  { name: "Career Center", category: "Career", location: "Verify location", description: "Resume reviews, internship search, career fairs and advising.", tags: ["career-internships", "business", "engineering", "computer-science"] },
-  { name: "Financial Aid and Scholarship Office", category: "Financial Aid", location: "Verify location", description: "FAFSA and Dream Act help, scholarships and aid questions.", tags: ["first-gen", "transfer-community"] },
-  { name: "Spartan Food Pantry", category: "Financial Aid", location: "Verify location", description: "Free groceries and basic-needs support for students.", tags: ["commuter-life", "first-gen", "volunteering"] },
-  { name: "Student Involvement (clubs directory)", category: "Clubs & Organizations", location: "Student Union (verify)", description: "Find and join registered student organizations.", tags: ["cultural-clubs", "gaming", "music", "anime-comics", "photography", "entrepreneurship"] },
-  { name: "Transfer student programs", category: "Identity & Community Centers", location: "Verify location", description: "Events and advising for students who transferred to SJSU.", tags: ["transfer-community"] },
-  { name: "King Library research help", category: "Tech & Library", location: "Dr. Martin Luther King, Jr. Library", description: "Research consultations, study rooms and tech lending.", tags: ["research", "study-groups", "biology", "psychology"] },
-  { name: "Commuter student resources", category: "Housing & Commuter", location: "Verify location", description: "Transit passes, parking info and commuter lounges.", tags: ["commuter-life"] },
+  // Academic Resources
+  { name: "Dr. Martin Luther King, Jr. Library", category: "Academic Resources", location: "Dr. Martin Luther King, Jr. Library", description: "Books, journals and study spaces for SJSU students.", tags: ["study-groups", "research"] },
+  { name: "Tutoring Services", category: "Academic Resources", location: C, description: "Tutoring in many subjects to help students succeed academically.", tags: ["study-groups", "computer-science", "engineering", "biology", "business"] },
+  { name: "Counseling Services", category: "Academic Resources", location: "Student Wellness Center (confirm)", description: "Mental health support and counseling for students who need it.", tags: ["first-gen", "transfer-community", "commuter-life"] },
+  // Student Services
+  { name: "Student Health Center", category: "Student Services", location: "Student Wellness Center (confirm)", description: "Medical services, including health screenings and vaccinations.", tags: ["nursing-health", "fitness"] },
+  { name: "Career Center", category: "Student Services", location: C, description: "Job placement, internships and career counseling.", tags: ["career-internships", "business", "engineering", "computer-science"] },
+  { name: "Financial Aid Office", category: "Student Services", location: C, description: "Guidance on scholarships, grants and loans, including FAFSA questions.", tags: ["first-gen", "transfer-community", "commuter-life"] },
+  { name: "Educational Opportunity Program (EOP)", category: "Student Services", location: C, description: "Advising and support, including help navigating financial aid. Raised in the team survey.", tags: ["first-gen", "transfer-community"] },
+  { name: "Food Pantry", category: "Student Services", location: C, description: "Free groceries and basic-needs support. Raised in the team survey.", tags: ["commuter-life", "first-gen", "cooking"] },
+  { name: "Study Abroad Office", category: "Student Services", location: C, description: "Help planning a semester or year abroad. Survey respondents found these steps hard to navigate alone.", tags: ["study-abroad"] },
+  { name: "Transit pass (Clipper card)", category: "Student Services", location: "Student Union (confirm)", description: "Student transit pass for commuters. Raised in the team survey.", tags: ["commuter-life"] },
+  // Campus Facilities
+  { name: "Dining Options", category: "Campus Facilities", location: "Dining halls and cafes across campus", description: "Dining halls and cafes for meals between classes.", tags: ["cooking", "campus-events", "commuter-life"] },
+  { name: "Spartan Recreation and Aquatic Center", category: "Campus Facilities", location: "Spartan Recreation and Aquatic Center", description: "Fitness, sports and wellness facilities.", tags: ["fitness", "intramural-sports", "kinesiology"] },
+  { name: "Student Union", category: "Campus Facilities", location: "Student Union", description: "A hub for student activities, events and services.", tags: ["campus-events", "cultural-clubs", "gaming", "commuter-life"] },
+  // Clubs & Organizations
+  { name: "Student organizations directory", category: "Clubs & Organizations", location: "Student Union (confirm)", description: "Find registered clubs by interest, from outdoor and cultural clubs to faith-based and gaming groups. Survey respondents asked for club information in one place.", tags: ["hiking-outdoors", "cultural-clubs", "faith-spirituality", "gaming", "music", "anime-comics", "photography", "entrepreneurship", "volunteering"] },
+  // Navigational Tools
+  { name: "Campus Map", category: "Navigational Tools", location: "Online", description: "Interactive map of academic buildings, parking and services.", tags: ["commuter-life", "transfer-community", "undecided"] },
+  { name: "Building Directories", category: "Navigational Tools", location: "Online", description: "Lists of departments and offices to help find specific locations on campus.", tags: ["undecided", "transfer-community"] },
 ];
 
 const existing = (db.prepare("SELECT COUNT(*) AS n FROM resources").get() as { n: number }).n;
