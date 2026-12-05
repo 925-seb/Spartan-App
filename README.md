@@ -61,4 +61,4 @@ See [.env.example](.env.example). In production set `NODE_ENV=production`, `RATI
 
 ## Design
 
-Figma screens and the use-case and BPMN diagrams are linked in [docs/design.md](docs/design.md).
+Figma screens, the BPMN process and the data model are linked in [docs/design.md](docs/design.md).
