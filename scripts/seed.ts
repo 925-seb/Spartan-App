@@ -16,11 +16,11 @@ const db = openDb(config.databasePath);
 const C = "Confirm location";
 const SAMPLE = [
   // Academic Resources
-  { name: "Dr. Martin Luther King, Jr. Library", category: "Academic Resources", location: "Dr. Martin Luther King, Jr. Library", description: "Books, journals and study spaces for SJSU students.", tags: ["study-groups", "research"] },
+  { name: "Dr. Martin Luther King, Jr. Library", url: "https://library.sjsu.edu/", category: "Academic Resources", location: "Dr. Martin Luther King, Jr. Library", description: "Books, journals and study spaces for SJSU students.", tags: ["study-groups", "research"] },
   { name: "Tutoring Services", url: "https://www.sjsu.edu/tutoring/", category: "Academic Resources", location: C, description: "Tutoring in many subjects to help students succeed academically.", tags: ["study-groups", "computer-science", "engineering", "biology", "business"] },
-  { name: "Counseling Services", category: "Academic Resources", location: "Student Wellness Center (confirm)", description: "Mental health support and counseling for students who need it.", tags: ["first-gen", "transfer-community", "commuter-life"] },
+  { name: "Counseling Services", url: "https://www.sjsu.edu/wellness/access-services/counseling/index.php", category: "Academic Resources", location: "Student Wellness Center", description: "Mental health support and counseling for students who need it.", tags: ["first-gen", "transfer-community", "commuter-life"] },
   // Student Services
-  { name: "Student Health Center", category: "Student Services", location: "Student Wellness Center (confirm)", description: "Medical services, including health screenings and vaccinations.", tags: ["nursing-health", "fitness"] },
+  { name: "Student Health Center", url: "https://www.sjsu.edu/wellness/access-services/make-an-appointment.php", category: "Student Services", location: "Student Wellness Center", description: "Medical services, including health screenings and vaccinations. The link opens appointment booking.", tags: ["nursing-health", "fitness"] },
   { name: "Career Center", url: "https://careercenter.sjsu.edu/", category: "Student Services", location: C, description: "Job placement, internships and career counseling.", tags: ["career-internships", "business", "engineering", "computer-science"] },
   { name: "Financial Aid Office", url: "https://www.sjsu.edu/faso/", category: "Student Services", location: C, description: "Guidance on scholarships, grants and loans, including FAFSA questions. Contact page: https://www.sjsu.edu/faso/about/contact-us.php", tags: ["first-gen", "transfer-community", "commuter-life"] },
   { name: "Educational Opportunity Program (EOP)", url: "https://www.sjsu.edu/eop/", category: "Student Services", location: C, description: "Advising and support, including help navigating financial aid. Raised in the team survey.", tags: ["first-gen", "transfer-community"] },
@@ -30,8 +30,8 @@ const SAMPLE = [
   { name: "Associated Students student resources", url: "https://sjsu.edu/as/resources/student-resources.php", category: "Student Services", location: C, description: "Associated Students' list of programs and services for students.", tags: ["commuter-life", "campus-events", "first-gen", "transfer-community"] },
   // Campus Facilities
   { name: "Dining Options", category: "Campus Facilities", location: "Dining halls and cafes across campus", description: "Dining halls and cafes for meals between classes.", tags: ["cooking", "campus-events", "commuter-life"] },
-  { name: "Spartan Recreation and Aquatic Center", category: "Campus Facilities", location: "Spartan Recreation and Aquatic Center", description: "Fitness, sports and wellness facilities.", tags: ["fitness", "intramural-sports", "kinesiology"] },
-  { name: "Student Union", category: "Campus Facilities", location: "Student Union", description: "A hub for student activities, events and services.", tags: ["campus-events", "cultural-clubs", "gaming", "commuter-life"] },
+  { name: "Spartan Recreation and Aquatic Center", url: "https://spartanrecreation.com/", category: "Campus Facilities", location: "Spartan Recreation and Aquatic Center", description: "Fitness, sports and wellness facilities.", tags: ["fitness", "intramural-sports", "kinesiology"] },
+  { name: "Student Union", url: "https://www.sjsu.edu/studentunion/student-union/index.php", category: "Campus Facilities", location: "Student Union", description: "A hub for student activities, events and services.", tags: ["campus-events", "cultural-clubs", "gaming", "commuter-life"] },
   // Clubs & Organizations
   { name: "Student organizations directory", category: "Clubs & Organizations", location: "Student Union (confirm)", description: "Find registered clubs by interest, from outdoor and cultural clubs to faith-based and gaming groups. Survey respondents asked for club information in one place.", tags: ["hiking-outdoors", "cultural-clubs", "faith-spirituality", "gaming", "music", "anime-comics", "photography", "entrepreneurship", "volunteering"] },
   // Navigational Tools
