@@ -41,7 +41,7 @@ const SAMPLE = [
 
 const existing = (db.prepare("SELECT COUNT(*) AS n FROM resources").get() as { n: number }).n;
 if (existing === 0) {
-  for (const r of SAMPLE) upsertResource(db, systemClock, { url: "", ...r });
+  for (const r of SAMPLE) upsertResource(db, systemClock, r);
   console.log(`Seeded ${SAMPLE.length} sample listings.`);
 } else {
   // Keep official links current on an existing directory without touching admin edits.
