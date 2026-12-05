@@ -42,7 +42,7 @@
   </div>
 </form>
 <% if (onboarding) { %>
-<form method="post" action="/profile/skip" class="inline">
+<form method="post" action="/profile/skip" class="skip-row">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <button class="link">Skip for now</button> <span class="muted">You won't see or appear in matches until you save at least one interest.</span>
 </form>
