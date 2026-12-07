@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<h1>Welcome<%= user.display_name ? ', ' + user.display_name : '' %></h1>
+<% if (!hasProfile) { %>
+  <div class="notice info">You are not in anyone's matches yet. <a href="/profile">Add at least one interest</a> to discover peers.</div>
+<% } %>
+<section class="grid three">
+  <a class="card link-card" href="/peers"><h2>Discover Peers</h2><p>Students who share your interests, ranked by overlap.</p></a>
+  <a class="card link-card" href="/recommended"><h2>Recommended for You</h2><p>Resources and clubs tagged with your interests.</p></a>
+  <a class="card link-card" href="/resources"><h2>Campus Resources</h2><p>Browse support and clubs by category.</p></a>
+</section>
+<% if (interests.length) { %>
+<section class="panel">
+  <h2>Your interests</h2>
+  <ul class="chips"><% interests.forEach(i => { %><li class="chip"><%= interestLabel(i) %></li><% }) %></ul>
+  <a href="/profile">Edit interests</a>
+</section>
+<% } %>
+<%- include('partials/foot') %>

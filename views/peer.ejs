@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<a href="/peers">← Back to matches</a>
+<section class="panel">
+  <h1><%= match.name || 'SJSU student' %></h1>
+  <% if (match.major) { %><p><strong>Major:</strong> <%= match.major %></p><% } %>
+  <% if (match.studentType) { %><p><strong>Student type:</strong> <%= match.studentType === 'transfer' ? 'Transfer' : 'First-year' %></p><% } %>
+  <h2>You both like</h2>
+  <ul class="chips"><% match.shared.forEach(i => { %><li class="chip shared"><%= interestLabel(i) %></li><% }) %></ul>
+  <p class="muted">Spartan App has no messaging. Look for each other at events and clubs tagged with these interests.</p>
+</section>
+<section class="panel">
+  <% if (rated) { %>
+    <div class="notice success" role="status">Thanks! Your rating was saved anonymously.</div>
+  <% } else { %>
+    <h2>Was this match relevant to you?</h2>
+    <p class="muted">Ratings are stored without your name and help us measure match quality.</p>
+    <form method="post" action="/peers/<%= match.id %>/rate" class="actions">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn primary" name="relevant" value="yes">Relevant</button>
+      <button class="btn" name="relevant" value="no">Not relevant</button>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<h1>Campus Resources</h1>
+<nav class="tabs" aria-label="Categories">
+<% CATEGORIES.forEach(c => { %><a href="/resources?category=<%= encodeURIComponent(c) %>" class="<%= c === category ? 'active' : '' %>"><%= c %></a><% }) %>
+</nav>
+<% if (!category) { %>
+  <p class="muted">Pick a category to see listings, or see <a href="/recommended">resources recommended for you</a>.</p>
+<% } else if (!items.length) { %>
+  <div class="empty"><h2><%= MSG.noResources %></h2></div>
+<% } else { %>
+  <%- include('partials/resource-list', { items }) %>
+<% } %>
+<%- include('partials/foot') %>

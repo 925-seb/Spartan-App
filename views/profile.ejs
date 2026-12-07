@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<h1><%= onboarding ? "Let's set up your profile" : "Your profile" %></h1>
+<p class="muted">Everything here is voluntary. Your profile is never public: only verified students you match with see the fields you allow.</p>
+<% if (error) { %><div class="notice error" role="alert" id="interest-error"><%= error %></div><% } %>
+<form method="post" action="/profile" class="stack" data-interest-form data-max="10">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="onboarding" value="<%= onboarding ? '1' : '0' %>">
+  <fieldset>
+    <legend>Interests <span class="muted">(choose 1 to 10) · <span data-count><%= selected.length %></span>/10 selected</span></legend>
+    <div class="notice error hidden" role="alert" data-live-error></div>
+    <% ['academic','personal'].forEach(kind => { %>
+      <h3><%= kind === 'academic' ? 'Academic' : 'Personal' %></h3>
+      <div class="chip-picker">
+      <% INTERESTS.filter(i => i.kind === kind).forEach(i => { %>
+        <label class="chip-option"><input type="checkbox" name="interests" value="<%= i.id %>" <%= selected.includes(i.id) ? 'checked' : '' %>><span><%= i.label %></span></label>
+      <% }) %>
+      </div>
+    <% }) %>
+  </fieldset>
+  <fieldset>
+    <legend>About you <span class="muted">(optional)</span></legend>
+    <div class="grid two">
+      <div><label for="display_name">First name or nickname</label><input id="display_name" name="display_name" maxlength="60" value="<%= profile.display_name || '' %>"></div>
+      <div><label for="major">Major</label><input id="major" name="major" maxlength="80" value="<%= profile.major || '' %>"></div>
+      <div><label for="student_type">I am a</label>
+        <select id="student_type" name="student_type">
+          <option value="">Prefer not to say</option>
+          <option value="freshman" <%= profile.student_type === 'freshman' ? 'selected' : '' %>>First-year student</option>
+          <option value="transfer" <%= profile.student_type === 'transfer' ? 'selected' : '' %>>Transfer student</option>
+        </select></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Privacy</legend>
+    <label class="check"><input type="checkbox" name="matching_opt_in" <%= profile.matching_opt_in || profile.matching_opt_in === undefined ? 'checked' : '' %>> Include me in other students' matches</label>
+    <label class="check"><input type="checkbox" name="show_name" <%= profile.show_name ? 'checked' : '' %>> Show my name to matches</label>
+    <label class="check"><input type="checkbox" name="show_major" <%= profile.show_major ? 'checked' : '' %>> Show my major to matches</label>
+    <label class="check"><input type="checkbox" name="show_type" <%= profile.show_type ? 'checked' : '' %>> Show whether I'm first-year or transfer</label>
+  </fieldset>
+  <div class="actions">
+    <button class="btn primary">Save Profile</button>
+  </div>
+</form>
+<% if (onboarding) { %>
+<form method="post" action="/profile/skip" class="skip-row">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="link">Skip for now</button> <span class="muted">You won't see or appear in matches until you save at least one interest.</span>
+</form>
+<% } else { %>
+<p><a class="danger-link" href="/profile/delete">Delete my profile</a></p>
+<% } %>
+<%- include('partials/foot') %>

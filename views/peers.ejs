@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<h1>Discover Peers</h1>
+<% if (needsProfile) { %>
+  <div class="notice info"><%= MSG.minInterests %>. <a href="/profile">Add interests</a></div>
+<% } else if (!matches.length) { %>
+  <div class="empty">
+    <h2><%= MSG.noMatches %></h2>
+    <p>No opted-in student shares your interests yet. Try adding a few more.</p>
+    <a class="btn" href="/profile">Edit my interests</a>
+  </div>
+<% } else { %>
+  <p class="muted"><%= matches.length %> students share at least one of your interests, most in common first.</p>
+  <ul class="list">
+  <% matches.forEach(m => { %>
+    <li class="card match">
+      <div>
+        <h2><%= m.name || 'SJSU student' %></h2>
+        <p class="muted"><%= [m.major, m.studentType === 'transfer' ? 'Transfer student' : m.studentType === 'freshman' ? 'First-year' : null].filter(Boolean).join(' · ') %></p>
+        <ul class="chips"><% m.shared.forEach(i => { %><li class="chip shared"><%= interestLabel(i) %></li><% }) %></ul>
+      </div>
+      <div class="match-side"><span class="badge"><%= m.sharedCount %> shared</span><a class="btn" href="/peers/<%= m.id %>">View</a></div>
+    </li>
+  <% }) %>
+  </ul>
+<% } %>
+<%- include('partials/foot') %>

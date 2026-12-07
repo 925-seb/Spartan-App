@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <p class="eyebrow">For incoming SJSU freshmen and transfer students</p>
+  <h1>Find your people and your places at SJSU.</h1>
+  <p class="lead">Pick a few interests, meet students who share them, and see the campus resources that fit you. No public profile, no feed, no noise.</p>
+  <div class="actions">
+    <a class="btn primary" href="/register">Get started with your SJSU email</a>
+    <% if (demoEnabled) { %><a class="btn" href="/login">Sign in with a demo account</a><% } %>
+  </div>
+</section>
+<section class="grid three">
+  <div class="card"><h2>Privacy first</h2><p>Only verified SJSU students you match with can see the fields you choose to share. Delete everything any time.</p></div>
+  <div class="card"><h2>Shared interests</h2><p>Choose 1 to 10 academic and personal interests. Matches are ranked by how many you share.</p></div>
+  <div class="card"><h2>Resources that fit</h2><p>Browse campus support and clubs by category, or see the ones tagged with your interests.</p></div>
+</section>
+<%- include('partials/foot') %>

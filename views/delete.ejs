@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<section class="panel narrow">
+  <h1>Delete your profile</h1>
+  <p>This removes your account, interests and sessions right away. You will disappear from every student's matches immediately. Ratings you gave were never linked to you.</p>
+  <% if (typeof error !== 'undefined' && error) { %><div class="notice error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/profile/delete" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="confirm">Type DELETE to confirm</label>
+    <input id="confirm" name="confirm" autocomplete="off" required>
+    <button class="btn danger">Delete Profile</button>
+  </form>
+  <a href="/profile">Cancel</a>
+</section>
+<%- include('partials/foot') %>

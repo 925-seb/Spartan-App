@@ -1,0 +1,9 @@
+node_modules/
+*.db
+*.db-*
+.env
+coverage/
+
+# Raw survey exports contain student emails: never commit them
+*.csv
+*.zip

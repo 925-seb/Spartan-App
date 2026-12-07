@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<h1>Orientation sign-up links</h1>
+<p class="muted">Generate a link for your orientation session. It stays open for 14 days.</p>
+<% if (error) { %><div class="notice error" role="alert"><%= error %></div><% } %>
+<form method="post" action="/leader/sessions" class="row">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input name="name" placeholder="e.g. Transfer Orientation, Aug 18 AM" aria-label="Session name" required>
+  <button class="btn primary">Generate link</button>
+</form>
+<table class="table">
+  <thead><tr><th>Session</th><th>Link</th><th>Closes</th><th>Sign-ups</th></tr></thead>
+  <tbody>
+  <% sessions.forEach(s => { const open = s.closes_at > now; %>
+    <tr class="<%= open ? '' : 'archived' %>"><td><%= s.name %></td>
+      <td><code><%= baseUrl %>/join/<%= s.code %></code></td>
+      <td><%= new Date(s.closes_at).toLocaleDateString('en-US') %><%= open ? '' : ' (closed)' %></td>
+      <td><%= s.signups %></td></tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<h1><%= title %></h1>
+<% if (Object.keys(errors).length) { %><div class="notice error" role="alert">Fill in the highlighted fields.</div><% } %>
+<form method="post" action="<%= action %>" class="stack">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="field <%= errors.name ? 'invalid' : '' %>"><label for="name">Name *</label><input id="name" name="name" value="<%= item.name || '' %>" aria-invalid="<%= !!errors.name %>"></div>
+  <div class="field <%= errors.category ? 'invalid' : '' %>"><label for="category">Category *</label>
+    <select id="category" name="category" aria-invalid="<%= !!errors.category %>"><option value="">Choose…</option>
+    <% CATEGORIES.forEach(c => { %><option <%= item.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+  <div class="field <%= errors.location ? 'invalid' : '' %>"><label for="location">Location *</label><input id="location" name="location" value="<%= item.location || '' %>" aria-invalid="<%= !!errors.location %>"></div>
+  <div class="field <%= errors.description ? 'invalid' : '' %>"><label for="description">Description *</label><textarea id="description" name="description" rows="4" aria-invalid="<%= !!errors.description %>"><%= item.description || '' %></textarea></div>
+  <div class="field <%= errors.url ? 'invalid' : '' %>"><label for="url">Official URL (https)</label><input id="url" name="url" value="<%= item.url || '' %>"></div>
+  <fieldset class="field <%= errors.tags ? 'invalid' : '' %>"><legend>Interest tags * (at least one)</legend>
+    <div class="chip-picker">
+    <% INTERESTS.forEach(i => { %><label class="chip-option"><input type="checkbox" name="tags" value="<%= i.id %>" <%= (item.tags || []).includes(i.id) ? 'checked' : '' %>><span><%= i.label %></span></label><% }) %>
+    </div></fieldset>
+  <div class="actions"><button class="btn primary">Save</button><a href="/admin/resources">Cancel</a></div>
+</form>
+<%- include('../partials/foot') %>

@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<section class="panel narrow">
+  <h1><%= title %></h1>
+  <div class="notice error" role="alert">
+  <% if (resend) { %>
+    <form method="post" action="/verify/resend" class="inline">
+      <input type="hidden" name="email" value="<%= email %>">
+      Your verification link has expired. <button class="link">Click here to resend.</button>
+    </form>
+  <% } else { %>
+    <%= message %> <a href="/register">Request a new link</a>
+  <% } %>
+  </div>
+</section>
+<%- include('partials/foot') %>
