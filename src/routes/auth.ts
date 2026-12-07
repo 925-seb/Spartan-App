@@ -6,6 +6,8 @@ import { lookupSession } from "../domain/orientation.js";
 import { track } from "../domain/metrics.js";
 import { verificationEmail } from "../services/mailer.js";
 import { createSession, COOKIE } from "../services/auth.js";
+import { verifyPassword } from "../services/password.js";
+import { ensureDemoAccount } from "../domain/demo.js";
 
 export function authRoutes({ db, config, clock, mailer }: Deps) {
   const r = Router();
@@ -18,6 +20,44 @@ export function authRoutes({ db, config, clock, mailer }: Deps) {
     const link = `${config.baseUrl}/verify?token=${encodeURIComponent(token)}`;
     await mailer.send({ to: email, ...verificationEmail(link) });
   }
+
+  function startSession(res: import("express").Response, userId: number) {
+    const s = createSession(db, clock, userId, config.sessionTtlHours);
+    res.cookie(COOKIE, s.id, { httpOnly: true, sameSite: "lax", secure: config.secureCookies, maxAge: config.sessionTtlHours * 3600 * 1000 });
+  }
+
+  // ---- Reviewer sign-in: made-up email + password (DEMO_LOGIN=true only) -------------
+  const attempts = new Map<string, { n: number; until: number }>();
+  const LIMIT = 10, WINDOW = 15 * 60 * 1000;
+
+  r.get("/login", (req, res) => {
+    if (!config.demo.enabled) return res.redirect(303, "/register");
+    if (req.user?.verified) return res.redirect(303, "/dashboard");
+    res.render("login", { title: "Sign in", error: null, email: "" });
+  });
+
+  r.post("/login", (req, res) => {
+    if (!config.demo.enabled) return res.redirect(303, "/register");
+    const key = req.ip ?? "unknown";
+    const now = clock.now().getTime();
+    const a = attempts.get(key);
+    if (a && a.until > now && a.n >= LIMIT) {
+      return res.status(429).render("login", { title: "Sign in", error: "Too many attempts. Try again in 15 minutes.", email: "" });
+    }
+    const email = String(req.body.email ?? "").trim().toLowerCase();
+    const password = String(req.body.password ?? "");
+    // The demo account is recreated if a reviewer deleted it while testing US-07.
+    if (email === config.demo.email) ensureDemoAccount(db, clock, config);
+    const u = db.prepare("SELECT id, password_hash, has_profile FROM users WHERE email=? AND verified=1").get(email) as
+      { id: number; password_hash: string | null; has_profile: number } | undefined;
+    if (!u || !verifyPassword(password, u.password_hash)) {
+      attempts.set(key, a && a.until > now ? { n: a.n + 1, until: a.until } : { n: 1, until: now + WINDOW });
+      return res.status(401).render("login", { title: "Sign in", error: "Email or password is incorrect.", email });
+    }
+    attempts.delete(key);
+    startSession(res, u.id);
+    res.redirect(303, u.has_profile ? "/dashboard" : "/profile?onboarding=1");
+  });
 
   r.get("/", (req, res) => {
     if (req.user?.verified) return res.redirect(303, "/dashboard");
@@ -80,8 +120,7 @@ export function authRoutes({ db, config, clock, mailer }: Deps) {
     const u = db.prepare("SELECT email FROM users WHERE id=?").get(result.userId) as { email: string };
     db.prepare("UPDATE users SET role=? WHERE id=?").run(roleFor(u.email), result.userId);
     track(db, clock, "verified");
-    const s = createSession(db, clock, result.userId, config.sessionTtlHours);
-    res.cookie(COOKIE, s.id, { httpOnly: true, sameSite: "lax", secure: config.secureCookies, maxAge: config.sessionTtlHours * 3600 * 1000 });
+    startSession(res, result.userId);
     const hp = db.prepare("SELECT has_profile FROM users WHERE id=?").get(result.userId) as { has_profile: number };
     // New students go straight to onboarding (NFR02: first matches in 5 minutes or less).
     res.redirect(303, hp.has_profile ? "/dashboard" : "/profile?onboarding=1");

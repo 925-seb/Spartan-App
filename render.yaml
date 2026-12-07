@@ -1,0 +1,27 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/925-seb/Spartan-App
+services:
+  - type: web
+    name: spartan-app
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Reviewer sign-in with a made-up email and password (see README).
+      - key: DEMO_LOGIN
+        value: "true"
+      - key: DEMO_EMAIL
+        value: demo@spartanapp.test
+      - key: DEMO_PASSWORD
+        value: SpartanDemo2026!
+      - key: RATING_SECRET
+        generateValue: true
+      # Free instances have no persistent disk: the database resets on each deploy or restart,
+      # and the demo data is re-seeded at start-up. Attach a disk for the real pilot.
+      - key: DATABASE_PATH
+        value: /tmp/spartan-app.db

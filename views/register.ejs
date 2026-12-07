@@ -16,6 +16,7 @@
     <% if (session) { %><input type="hidden" name="session" value="<%= session.code %>"><% } %>
     <button class="btn primary">Send verification link</button>
   </form>
+  <% if (demoEnabled) { %><p class="muted">Reviewing the app? <a href="/login">Sign in with the demo account</a>.</p><% } %>
   <% if (ssoEnabled) { %><p class="muted">or <a href="/auth/sso">sign in with SJSU SSO</a></p><% } %>
 <% } %>
 </section>

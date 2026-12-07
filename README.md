@@ -3,6 +3,32 @@
 Privacy-first peer discovery and resource navigation for incoming SJSU freshmen and transfer students.
 Spartan App works alongside SammyApp and orientation. It does not replace them.
 
+## Try it
+
+| | |
+|---|---|
+| **App URL** | **APP_URL_PENDING** |
+| **Test email** | `demo@spartanapp.test` |
+| **Test password** | `SpartanDemo2026!` |
+
+1. Open the app URL and choose **Sign in with a demo account** (or go to `/login`).
+2. Enter the test email and password above. The email is made up; no inbox is needed.
+3. The demo account is a student with saved interests, and also has the Directory Administrator and Orientation Leader roles, so every screen can be reached:
+   - **Discover Peers**: matches with five fake students, ranked by shared interests. Open one to rate it Relevant / Not relevant.
+   - **For You** and **Resources**: campus listings by category and by interest.
+   - **Profile**: edit interests (1 to 10), privacy switches, or delete the profile (the demo account is restored at the next sign-in).
+   - **Orientation**: generate a 14-day sign-up link.
+   - **Directory** and **Pilot**: add, edit or archive listings; see anonymous KR1/KR2 pilot metrics.
+
+Real students never get a password: they sign in with a single-use link sent to their @sjsu.edu address (F-4). The demo sign-in exists only for review and is switched on by `DEMO_LOGIN=true`.
+The hosted demo runs on a free instance: the first visit after a quiet period can take about a minute to wake up, and data resets on each restart.
+
+### Deploy your own copy
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/925-seb/Spartan-App)
+
+Uses `render.yaml` (free plan, Node 22, demo sign-in on). Or run it locally, below.
+
 Built from **Deliverable 1 (Planning Report)** and **Deliverable 2 (System Analysis Report)**.
 
 | Team member | Role | Owns in this repo |
@@ -41,10 +67,10 @@ npm run seed -- --demo
 ```
 
 ```bash
-ADMIN_EMAILS=you@sjsu.edu LEADER_EMAILS=you@sjsu.edu npm run dev
+DEMO_LOGIN=true ADMIN_EMAILS=you@sjsu.edu LEADER_EMAILS=you@sjsu.edu npm run dev
 ```
 
-Open http://localhost:3000 and register with an `@sjsu.edu` address. With no `SMTP_URL` set, the verification link prints in the terminal. The `--demo` flag adds five fake students so Discover Peers has results.
+Open http://localhost:3000 and sign in with the test email and password above, or register with an `@sjsu.edu` address. With no `SMTP_URL` set, the verification link prints in the terminal. The `--demo` flag adds five fake students so Discover Peers has results.
 
 ## Tests
 
@@ -52,7 +78,7 @@ Open http://localhost:3000 and register with an `@sjsu.edu` address. With no `SM
 npm test
 ```
 
-Every test case in Deliverable 2, Section 6.2, is an automated test named after its ID (TC-01 to TC-29, except TC-16). See [docs/traceability.md](docs/traceability.md).
+53 tests. Every test case in Deliverable 2, Section 6.2, is an automated test named after its ID (TC-01 to TC-29, except TC-16). See [docs/traceability.md](docs/traceability.md).
 TC-16 (200 users, 15 minutes, p95 under 2 s) is a [k6](https://k6.io) script in `tests/load/`. UT-1 (usability) and PM-1 (pilot relevance) are measured with people, using `/admin/pilot` for PM-1.
 
 ## Configuration

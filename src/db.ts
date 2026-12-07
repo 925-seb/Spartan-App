@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
   -- 1 once the student saved a matching profile (1-10 interests); 0 after Skip (US-01 AC3).
   has_profile     INTEGER NOT NULL DEFAULT 0,
   orientation_session_id INTEGER REFERENCES orientation_sessions(id) ON DELETE SET NULL,
+  -- Only set for the reviewer demo account; students sign in with their SJSU email link (F-4).
+  password_hash   TEXT,
   created_at      TEXT NOT NULL,
   verified_at     TEXT
 );
@@ -98,7 +100,14 @@ CREATE INDEX IF NOT EXISTS idx_activity_type ON activity_events(type, created_at
 export function openDb(path: string): DB {
   const db = new DatabaseSync(path);
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Additive migrations for databases created by earlier versions. */
+function migrate(db: DB) {
+  const cols = (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name);
+  if (!cols.includes("password_hash")) db.exec("ALTER TABLE users ADD COLUMN password_hash TEXT");
 }
 
 /** Run fn inside a transaction. */

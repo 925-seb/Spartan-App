@@ -23,6 +23,7 @@ export function createApp(deps: Deps) {
   app.set("view engine", "ejs");
   app.set("views", path.join(root, "views"));
   app.disable("x-powered-by");
+  if (deps.config.secureCookies) app.set("trust proxy", 1); // behind the host's HTTPS proxy
 
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -46,6 +47,7 @@ export function createApp(deps: Deps) {
     res.locals.path = req.path;
     res.locals.flash = typeof req.query.flash === "string" ? req.query.flash : null;
     res.locals.ssoEnabled = deps.config.sso.enabled;
+    res.locals.demoEnabled = deps.config.demo.enabled;
     next();
   });
   app.use(csrfCheck);

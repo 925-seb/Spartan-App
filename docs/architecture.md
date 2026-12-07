@@ -27,3 +27,7 @@ Browser ── Express (server-rendered EJS, no client framework)
 ## Scaling past the pilot
 
 Swap `node:sqlite` for Postgres (the SQL is standard) and run more than one instance behind a load balancer.
+
+## Reviewer demo sign-in
+
+`DEMO_LOGIN=true` adds `/login` with one made-up account (`DEMO_EMAIL` / `DEMO_PASSWORD`). The password is stored as a scrypt hash, attempts are limited to 10 per 15 minutes per IP, and the account is recreated at sign-in if a reviewer deleted it. Students never have passwords; F-4 email verification is unchanged. Turn it off for the real pilot.

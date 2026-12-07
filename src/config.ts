@@ -25,12 +25,14 @@ export interface AppConfig {
   /** Campus SSO (OIDC). Off until SJSU IT grants access; email tokens are the fallback. */
   sso: { enabled: boolean; issuer?: string; clientId?: string; clientSecret?: string };
   secureCookies: boolean;
+  /** Reviewer sign-in with a made-up email and password. Off unless DEMO_LOGIN=true. */
+  demo: { enabled: boolean; email: string; password: string };
 }
 
 export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   const env = process.env;
   return {
-    baseUrl: env.BASE_URL ?? "http://localhost:3000",
+    baseUrl: env.BASE_URL ?? env.RENDER_EXTERNAL_URL ?? "http://localhost:3000",
     databasePath: env.DATABASE_PATH ?? "spartan-app.db",
     allowedEmailDomain: (env.ALLOWED_EMAIL_DOMAIN ?? "sjsu.edu").toLowerCase(),
     tokenTtlHours: Number(env.TOKEN_TTL_HOURS ?? 24),
@@ -50,6 +52,11 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
       clientSecret: env.SSO_CLIENT_SECRET,
     },
     secureCookies: env.NODE_ENV === "production",
+    demo: {
+      enabled: env.DEMO_LOGIN === "true",
+      email: (env.DEMO_EMAIL ?? "demo@spartanapp.test").toLowerCase(),
+      password: env.DEMO_PASSWORD ?? "SpartanDemo2026!",
+    },
     ...overrides,
   };
 }
