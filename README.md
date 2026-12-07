@@ -7,7 +7,7 @@ Spartan App works alongside SammyApp and orientation. It does not replace them.
 
 | | |
 |---|---|
-| **App URL** | **APP_URL_PENDING** |
+| **App URL** |(https://spartan-app-nkh4.onrender.com) |
 | **Test email** | `demo@spartanapp.test` |
 | **Test password** | `SpartanDemo2026!` |
 
