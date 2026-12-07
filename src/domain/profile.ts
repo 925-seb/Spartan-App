@@ -22,6 +22,7 @@ export interface ProfileFields {
   show_major?: boolean;
   show_type?: boolean;
   matching_opt_in?: boolean;
+  messaging_opt_in?: boolean;
 }
 
 const clean = (v: unknown, max = 60) => {
@@ -39,6 +40,7 @@ export function parseProfileFields(body: Record<string, unknown>): ProfileFields
     show_major: body.show_major === "on" || body.show_major === "1",
     show_type: body.show_type === "on" || body.show_type === "1",
     matching_opt_in: body.matching_opt_in === "on" || body.matching_opt_in === "1",
+    messaging_opt_in: body.messaging_opt_in === "on" || body.messaging_opt_in === "1",
   };
 }
 
@@ -47,11 +49,11 @@ export function saveProfile(db: DB, userId: number, interests: string[], fields:
   tx(db, () => {
     db.prepare(
       `UPDATE users SET display_name=?, major=?, student_type=?, show_name=?, show_major=?, show_type=?,
-         matching_opt_in=?, has_profile=1 WHERE id=?`
+         matching_opt_in=?, messaging_opt_in=?, has_profile=1 WHERE id=?`
     ).run(
       fields.display_name ?? null, fields.major ?? null, fields.student_type ?? null,
       fields.show_name ? 1 : 0, fields.show_major ? 1 : 0, fields.show_type ? 1 : 0,
-      fields.matching_opt_in === false ? 0 : 1, userId
+      fields.matching_opt_in === false ? 0 : 1, fields.messaging_opt_in ? 1 : 0, userId
     );
     db.prepare("DELETE FROM user_interests WHERE user_id=?").run(userId);
     const ins = db.prepare("INSERT INTO user_interests (user_id, interest_id) VALUES (?, ?)");

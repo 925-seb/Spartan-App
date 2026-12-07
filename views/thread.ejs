@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<a href="/messages">← All messages</a>
+<div class="row mt"><h1><%= name %></h1><% if (can.match) { %><a class="btn" href="/peers/<%= peerId %>">View match</a><% } %></div>
+<% if (reported) { %><div class="notice success" role="status">Thanks. The Spartan App team will review it.</div><% } %>
+<section class="thread" aria-live="polite">
+<% if (!msgs.length) { %><p class="muted">No messages yet. Start with what you have in common<% if (can.match && can.match.shared.length) { %>: <%= can.match.shared.map(interestLabel).join(', ') %><% } %>.</p><% } %>
+<% msgs.forEach(m => { const mine = m.sender_id === me; %>
+  <div class="bubble <%= mine ? 'mine' : 'theirs' %>">
+    <p><%= m.body %></p>
+    <span class="meta"><%= new Date(m.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %></span>
+    <% if (!mine) { %>
+    <details class="report"><summary>Report</summary>
+      <form method="post" action="/messages/<%= peerId %>/report/<%= m.id %>" class="stack">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label for="reason-<%= m.id %>">What's wrong?</label>
+        <input id="reason-<%= m.id %>" name="reason" maxlength="200" placeholder="Harassment, spam, unsafe…">
+        <button class="btn danger">Send report</button>
+      </form>
+    </details>
+    <% } %>
+  </div>
+<% }) %>
+</section>
+<% if (can.ok) { %>
+  <% if (error) { %><div class="notice error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/messages/<%= peerId %>" class="stack composer">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="body" class="sr-only">Message</label>
+    <textarea id="body" name="body" rows="3" maxlength="1000" placeholder="Write a message…" required><%= draft %></textarea>
+    <div class="actions"><button class="btn primary">Send</button><span class="muted">Be kind. Don't share passwords or ID numbers.</span></div>
+  </form>
+<% } else { %>
+  <div class="notice info"><%= error || can.reason %><% if (can.reason && can.reason.startsWith('Turn on')) { %> <a href="/profile#messaging">Open profile</a><% } %></div>
+<% } %>
+<form method="post" action="/messages/<%= peerId %>/block" class="mt">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="link danger-link">Block this student</button> <span class="muted">They disappear from your matches and messages, and you from theirs.</span>
+</form>
+<%- include('partials/foot') %>

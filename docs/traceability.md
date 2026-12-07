@@ -13,6 +13,7 @@
 | I control my own data | F-6, NFR01(b), C-1 | UC-6 | US-07 AC1-AC2 | TC-24, TC-25 (`tests/ratings-deletion.test.ts`) |
 | Listings stay accurate | F-7 | UC-7 | US-08 AC1-AC2 | TC-26, TC-27 (`tests/admin-leader.test.ts`) |
 | Orientation groups can join easily | F-8, C-3 | UC-8 | US-09 AC1-AC2 | TC-28, TC-29 (`tests/admin-leader.test.ts`) |
+| Reach a matched peer without sharing my email (scope change, see `docs/scope-change-messaging.md`) | F-9, C-1 | UC-9 | US-10 AC1-AC8 | TC-30 to TC-37 (`tests/messaging.test.ts`) |
 
 ## Constraints in code
 

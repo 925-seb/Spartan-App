@@ -112,3 +112,17 @@ describe("demo mode", () => {
     expect(res.text).toContain(demo.password);
   });
 });
+
+describe("demo messaging", () => {
+  it("demo mode has a welcome message and can reply", async () => {
+    const t = setup({ demo });
+    const agent = request.agent(t.app);
+    await agent.post("/demo");
+    const inbox = await agent.get("/messages").expect(200);
+    expect(inbox.text).toContain("Alex");
+    const alex = (t.db.prepare("SELECT id FROM users WHERE email='demo.alex@spartanapp.test'").get() as any).id;
+    const page = await agent.get(`/messages/${alex}`).expect(200);
+    const csrf = /name="_csrf" value="([^"]+)"/.exec(page.text)![1];
+    await agent.post(`/messages/${alex}`).type("form").send({ _csrf: csrf, body: "Sounds fun!" }).expect(303);
+  });
+});

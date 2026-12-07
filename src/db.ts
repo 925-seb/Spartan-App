@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS users (
   show_major      INTEGER NOT NULL DEFAULT 0,
   show_type       INTEGER NOT NULL DEFAULT 0,
   matching_opt_in INTEGER NOT NULL DEFAULT 1,
+  -- F-9: direct messages are off until the student opts in.
+  messaging_opt_in INTEGER NOT NULL DEFAULT 0,
+  -- Set by the Directory Administrator after a report; blocks sending until lifted.
+  messaging_suspended INTEGER NOT NULL DEFAULT 0,
   -- 1 once the student saved a matching profile (1-10 interests); 0 after Skip (US-01 AC3).
   has_profile     INTEGER NOT NULL DEFAULT 0,
   orientation_session_id INTEGER REFERENCES orientation_sessions(id) ON DELETE SET NULL,
@@ -88,6 +92,36 @@ CREATE TABLE IF NOT EXISTS orientation_sessions (
   closes_at  TEXT NOT NULL
 );
 
+-- F-9 direct messaging between mutually matched, opted-in students.
+CREATE TABLE IF NOT EXISTS messages (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body         TEXT NOT NULL,
+  created_at   TEXT NOT NULL,
+  read_at      TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, recipient_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_messages_recipient ON messages(recipient_id, read_at);
+
+CREATE TABLE IF NOT EXISTS blocks (
+  blocker_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocked_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (blocker_id, blocked_id)
+);
+
+-- Reports keep only the reported message text and a reason, for the Directory Administrator to review.
+CREATE TABLE IF NOT EXISTS message_reports (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+  sender_id  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body       TEXT NOT NULL,
+  reason     TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  resolved   INTEGER NOT NULL DEFAULT 0
+);
+
 -- KR1 pilot measurement: anonymous, aggregate onboarding activity (no user id).
 CREATE TABLE IF NOT EXISTS activity_events (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,6 +142,8 @@ export function openDb(path: string): DB {
 function migrate(db: DB) {
   const cols = (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name);
   if (!cols.includes("password_hash")) db.exec("ALTER TABLE users ADD COLUMN password_hash TEXT");
+  if (!cols.includes("messaging_opt_in")) db.exec("ALTER TABLE users ADD COLUMN messaging_opt_in INTEGER NOT NULL DEFAULT 0");
+  if (!cols.includes("messaging_suspended")) db.exec("ALTER TABLE users ADD COLUMN messaging_suspended INTEGER NOT NULL DEFAULT 0");
 }
 
 /** Run fn inside a transaction. */

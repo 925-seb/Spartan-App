@@ -21,8 +21,19 @@ export function seedDemoStudents(db: DB, clock: Clock) {
     const exists = db.prepare("SELECT id FROM users WHERE email=?").get(s.email) as { id: number } | undefined;
     if (exists) continue;
     const id = Number(db.prepare("INSERT INTO users (email, verified, created_at, verified_at) VALUES (?, 1, ?, ?)").run(s.email, now, now).lastInsertRowid);
-    saveProfile(db, id, s.interests, { display_name: s.name, major: s.major, student_type: s.type, show_name: true, show_major: true, show_type: true, matching_opt_in: true });
+    // Dana keeps messages off so the demo shows both states.
+    saveProfile(db, id, s.interests, { display_name: s.name, major: s.major, student_type: s.type, show_name: true, show_major: true, show_type: true, matching_opt_in: true, messaging_opt_in: s.name !== "Dana" });
   }
+}
+
+/** A friendly first message from a fake classmate so the demo inbox is not empty. */
+function seedWelcomeMessage(db: DB, clock: Clock, demoId: number) {
+  const alex = db.prepare("SELECT id FROM users WHERE email=?").get(DEMO_STUDENTS[0].email) as { id: number } | undefined;
+  if (!alex) return;
+  const has = db.prepare("SELECT 1 FROM messages WHERE sender_id=? AND recipient_id=?").get(alex.id, demoId);
+  if (has) return;
+  db.prepare("INSERT INTO messages (sender_id, recipient_id, body, created_at) VALUES (?,?,?,?)")
+    .run(alex.id, demoId, "Hey! Saw we both like Computer Science and Gaming. Want to check out the game dev club meeting at the Student Union this week?", clock.now().toISOString());
 }
 
 /**
@@ -43,12 +54,14 @@ export function ensureDemoAccount(db: DB, clock: Clock, config: AppConfig): numb
   const now = clock.now().toISOString();
   const id = Number(db.prepare("INSERT INTO users (email, verified, role, password_hash, created_at, verified_at) VALUES (?, 1, 'admin', ?, ?, ?)")
     .run(email, hashPassword(password), now, now).lastInsertRowid);
-  saveProfile(db, id, ["computer-science", "gaming", "fitness", "music"], { display_name: "Demo Student", major: "Undeclared", student_type: "freshman", show_name: true, show_major: true, show_type: true, matching_opt_in: true });
+  saveProfile(db, id, ["computer-science", "gaming", "fitness", "music"], { display_name: "Demo Student", major: "Undeclared", student_type: "freshman", show_name: true, show_major: true, show_type: true, matching_opt_in: true, messaging_opt_in: true });
+  seedWelcomeMessage(db, clock, id);
   return id;
 }
 
 export function setupDemo(db: DB, clock: Clock, config: AppConfig) {
   seedResources(db, clock);
   seedDemoStudents(db, clock);
-  ensureDemoAccount(db, clock, config);
+  const id = ensureDemoAccount(db, clock, config);
+  seedWelcomeMessage(db, clock, id);
 }

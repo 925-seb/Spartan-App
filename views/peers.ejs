@@ -10,6 +10,7 @@
   </div>
 <% } else { %>
   <p class="muted"><%= matches.length %> students share at least one of your interests, most in common first.</p>
+  <% if (!myMessaging) { %><div class="notice info">Want to say hi? <a href="/profile#messaging">Turn on direct messages</a> to chat with matches who also turned them on.</div><% } %>
   <ul class="list">
   <% matches.forEach(m => { %>
     <li class="card match">
@@ -18,7 +19,9 @@
         <p class="muted"><%= [m.major, m.studentType === 'transfer' ? 'Transfer student' : m.studentType === 'freshman' ? 'First-year' : null].filter(Boolean).join(' · ') %></p>
         <ul class="chips"><% m.shared.forEach(i => { %><li class="chip shared"><%= interestLabel(i) %></li><% }) %></ul>
       </div>
-      <div class="match-side"><span class="badge"><%= m.sharedCount %> shared</span><a class="btn" href="/peers/<%= m.id %>">View</a></div>
+      <div class="match-side"><span class="badge"><%= m.sharedCount %> shared</span>
+        <% if (m.acceptsMessages && myMessaging) { %><a class="btn primary" href="/messages/<%= m.id %>">Message</a><% } else if (m.acceptsMessages) { %><span class="muted small">Open to messages</span><% } %>
+        <a class="btn" href="/peers/<%= m.id %>">View</a></div>
     </li>
   <% }) %>
   </ul>

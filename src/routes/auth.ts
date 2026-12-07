@@ -40,8 +40,8 @@ export function authRoutes({ db, config, clock, mailer }: Deps) {
   /** One-click demo mode: signs into the shared demo account without typing credentials. */
   r.post("/demo", (_req, res) => {
     if (!config.demo.enabled) return res.redirect(303, "/register");
-    const id = ensureDemoAccount(db, clock, config);
     seedDemoStudents(db, clock);
+    const id = ensureDemoAccount(db, clock, config);
     startSession(res, id);
     res.redirect(303, "/dashboard?flash=" + encodeURIComponent("You're in demo mode. Look around: every screen is unlocked."));
   });
@@ -50,8 +50,8 @@ export function authRoutes({ db, config, clock, mailer }: Deps) {
   r.post("/demo/reset", (req, res) => {
     if (!config.demo.enabled || req.user?.email !== config.demo.email) return res.redirect(303, "/");
     deleteUser(db, req.user.id);
-    const id = ensureDemoAccount(db, clock, config);
     seedDemoStudents(db, clock);
+    const id = ensureDemoAccount(db, clock, config);
     startSession(res, id);
     res.redirect(303, "/dashboard?flash=" + encodeURIComponent("Demo account reset to its starting profile."));
   });

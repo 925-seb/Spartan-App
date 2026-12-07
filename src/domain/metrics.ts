@@ -5,7 +5,8 @@ import { relevanceReport } from "./ratings.js";
 /** Anonymous onboarding activity events used to measure KR1 (no user id is stored). */
 export type ActivityType =
   | "registered" | "verified" | "profile_saved" | "profile_skipped"
-  | "matches_viewed" | "match_opened" | "resources_viewed" | "recommendations_viewed" | "profile_deleted";
+  | "matches_viewed" | "match_opened" | "resources_viewed" | "recommendations_viewed" | "profile_deleted"
+  | "message_sent";
 
 export function track(db: DB, clock: Clock, type: ActivityType) {
   db.prepare("INSERT INTO activity_events (type, created_at) VALUES (?, ?)").run(type, clock.now().toISOString());

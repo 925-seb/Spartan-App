@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<h1>Message reports</h1>
+<p class="muted">Reported message text and reason. The reporter is not recorded.</p>
+<% if (!reports.length) { %><div class="empty"><h2>No open reports</h2></div><% } else { %>
+<table class="table">
+  <thead><tr><th>Reported</th><th>Message</th><th>Reason</th><th></th></tr></thead>
+  <tbody>
+  <% reports.forEach(r => { %>
+    <tr><td><%= new Date(r.created_at).toLocaleDateString('en-US') %></td><td><%= r.body %></td><td><%= r.reason %></td>
+      <td class="actions">
+        <form method="post" action="/admin/reports/<%= r.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="suspend" value="1"><button class="link danger-link" <%= r.sender_id ? '' : 'disabled' %>>Pause sender's messaging</button></form>
+        <form method="post" action="/admin/reports/<%= r.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Dismiss</button></form>
+      </td></tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/foot') %>

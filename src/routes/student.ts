@@ -9,10 +9,11 @@ import { listByCategory, getResource, recommendFor } from "../domain/resources.j
 import { rateMatch } from "../domain/ratings.js";
 import { track } from "../domain/metrics.js";
 import { CATEGORIES } from "../interests.js";
+import { canMessage, sendMessage, thread, inbox, peerLabel, block, report } from "../domain/messaging.js";
 
 export function studentRoutes({ db, config, clock }: Deps) {
   const r = Router();
-  r.use(["/dashboard", "/profile", "/peers", "/resources", "/recommended"], requireVerified);
+  r.use(["/dashboard", "/profile", "/peers", "/resources", "/recommended", "/messages"], requireVerified);
 
   const profileRow = (id: number) => db.prepare("SELECT * FROM users WHERE id=?").get(id) as any;
 
@@ -63,18 +64,19 @@ export function studentRoutes({ db, config, clock }: Deps) {
   r.get("/peers", (req, res) => {
     const u = req.user!;
     if (!u.has_profile) {
-      return res.render("peers", { title: "Discover Peers", matches: [], needsProfile: true, myInterests: [] });
+      return res.render("peers", { title: "Discover Peers", matches: [], needsProfile: true, myInterests: [], myMessaging: false });
     }
     const matches = findMatches(db, u.id);
     track(db, clock, "matches_viewed");
-    res.render("peers", { title: "Discover Peers", matches, needsProfile: false, myInterests: getInterests(db, u.id) });
+    const myMessaging = !!(db.prepare("SELECT messaging_opt_in FROM users WHERE id=?").get(u.id) as any).messaging_opt_in;
+    res.render("peers", { title: "Discover Peers", matches, needsProfile: false, myInterests: getInterests(db, u.id), myMessaging });
   });
 
   r.get("/peers/:id", (req, res) => {
     const match = getMatch(db, req.user!.id, Number(req.params.id));
     if (!match) return res.status(404).render("error", { title: "Match not available", message: "This student is no longer available for matching." });
     track(db, clock, "match_opened");
-    res.render("peer", { title: "Match", match, rated: req.query.rated === "1" });
+    res.render("peer", { title: "Match", match, rated: req.query.rated === "1", can: canMessage(db, req.user!.id, match.id) });
   });
 
   /** US-06 / UC-5 Rate match. Closing without rating stores nothing (AC2). */
@@ -83,7 +85,7 @@ export function studentRoutes({ db, config, clock }: Deps) {
     const match = getMatch(db, req.user!.id, peerId);
     if (!match) return res.status(404).render("error", { title: "Match not available", message: "This student is no longer available for matching." });
     const v = req.body.relevant;
-    if (v !== "yes" && v !== "no") return res.status(400).render("peer", { title: "Match", match, rated: false });
+    if (v !== "yes" && v !== "no") return res.status(400).render("peer", { title: "Match", match, rated: false, can: canMessage(db, req.user!.id, match.id) });
     rateMatch(db, clock, config.ratingSecret, req.user!.id, peerId, v === "yes", match.sharedCount);
     res.redirect(303, `/peers/${peerId}?rated=1`);
   });
@@ -108,6 +110,42 @@ export function studentRoutes({ db, config, clock }: Deps) {
     const items = recommendFor(db, req.user!.id);
     track(db, clock, "recommendations_viewed");
     res.render("recommended", { title: "Recommended for You", items });
+  });
+
+  // ---- F-9 / US-10 Direct messages between matched, opted-in students -----------------
+  r.get("/messages", (req, res) => {
+    const me = req.user!.id;
+    const convos = inbox(db, me).map((c) => ({ ...c, name: peerLabel(db, c.peerId) }));
+    const optedIn = !!(db.prepare("SELECT messaging_opt_in FROM users WHERE id=?").get(me) as any).messaging_opt_in;
+    res.render("messages", { title: "Messages", convos, optedIn });
+  });
+
+  function renderThread(req: import("express").Request, res: import("express").Response, status = 200, error: string | null = null, draft = "") {
+    const me = req.user!.id, peer = Number(req.params.peerId);
+    const msgs = thread(db, clock, me, peer);
+    const can = canMessage(db, me, peer);
+    if (!msgs.length && !can.match) return res.status(404).render("error", { title: "Conversation not available", message: "You can only message students you are matched with." });
+    res.status(status).render("thread", { title: "Messages", peerId: peer, name: peerLabel(db, peer), msgs, can, error, draft, me, reported: req.query.reported === "1" });
+  }
+
+  r.get("/messages/:peerId", (req, res) => renderThread(req, res));
+
+  r.post("/messages/:peerId", (req, res) => {
+    const peer = Number(req.params.peerId);
+    const result = sendMessage(db, clock, req.user!.id, peer, req.body.body);
+    if (!result.ok) return renderThread(req, res, 400, result.error, String(req.body.body ?? "").slice(0, 1000));
+    track(db, clock, "message_sent");
+    res.redirect(303, `/messages/${peer}`);
+  });
+
+  r.post("/messages/:peerId/block", (req, res) => {
+    block(db, clock, req.user!.id, Number(req.params.peerId));
+    res.redirect(303, "/messages?flash=" + encodeURIComponent("Blocked. You won't see or hear from this student again."));
+  });
+
+  r.post("/messages/:peerId/report/:messageId", (req, res) => {
+    report(db, clock, req.user!.id, Number(req.params.messageId), String(req.body.reason ?? "").trim());
+    res.redirect(303, `/messages/${req.params.peerId}?reported=1`);
   });
 
   return r;

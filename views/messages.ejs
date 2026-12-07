@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+<h1>Messages</h1>
+<% if (!optedIn) { %>
+  <div class="notice info">Messages are off. <a href="/profile#messaging">Turn on messages</a> to chat with students you're matched with. You can turn them off any time.</div>
+<% } %>
+<% if (!convos.length) { %>
+  <div class="empty"><h2>No conversations yet</h2><p>Open a match in <a href="/peers">Discover Peers</a> and say hi.</p></div>
+<% } else { %>
+  <ul class="list">
+  <% convos.forEach(c => { %>
+    <li class="card convo">
+      <a href="/messages/<%= c.peerId %>" class="convo-link">
+        <span><strong><%= c.name %></strong><br><span class="muted"><%= c.last.length > 90 ? c.last.slice(0, 90) + '…' : c.last %></span></span>
+        <% if (c.unread) { %><span class="badge"><%= c.unread %> new</span><% } %>
+      </a>
+    </li>
+  <% }) %>
+  </ul>
+<% } %>
+<%- include('partials/foot') %>

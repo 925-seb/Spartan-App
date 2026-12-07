@@ -6,7 +6,11 @@
   <% if (match.studentType) { %><p><strong>Student type:</strong> <%= match.studentType === 'transfer' ? 'Transfer' : 'First-year' %></p><% } %>
   <h2>You both like</h2>
   <ul class="chips"><% match.shared.forEach(i => { %><li class="chip shared"><%= interestLabel(i) %></li><% }) %></ul>
-  <p class="muted">Spartan App has no messaging. Look for each other at events and clubs tagged with these interests.</p>
+  <% if (can.ok) { %>
+    <a class="btn primary" href="/messages/<%= match.id %>">Send a message</a>
+  <% } else { %>
+    <p class="muted"><%= can.reason %><% if (can.reason.startsWith('Turn on')) { %> <a href="/profile#messaging">Open profile</a><% } %> You can still look for each other at events and clubs tagged with these interests.</p>
+  <% } %>
 </section>
 <section class="panel">
   <% if (rated) { %>
