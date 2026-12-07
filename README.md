@@ -7,18 +7,20 @@ Spartan App works alongside SammyApp and orientation. It does not replace them.
 
 | | |
 |---|---|
-| **App URL** | **APP_URL_PENDING** |
+| **App URL** | **https://spartan-app-nkh4.onrender.com** |
 | **Test email** | `demo@spartanapp.test` |
 | **Test password** | `SpartanDemo2026!` |
 
-1. Open the app URL and choose **Sign in with a demo account** (or go to `/login`).
-2. Enter the test email and password above. The email is made up; no inbox is needed.
+1. Open the app URL and click **Try the demo (no sign-up)**. That is all: you are in demo mode.
+2. Or sign in at `/login` with the test email and password above. The email is made up; no inbox is needed.
 3. The demo account is a student with saved interests, and also has the Directory Administrator and Orientation Leader roles, so every screen can be reached:
    - **Discover Peers**: matches with five fake students, ranked by shared interests. Open one to rate it Relevant / Not relevant.
    - **For You** and **Resources**: campus listings by category and by interest.
    - **Profile**: edit interests (1 to 10), privacy switches, or delete the profile (the demo account is restored at the next sign-in).
    - **Orientation**: generate a 14-day sign-up link.
    - **Directory** and **Pilot**: add, edit or archive listings; see anonymous KR1/KR2 pilot metrics.
+
+While in demo mode a gold bar at the top offers **Reset demo** (back to the starting profile) and **Exit demo**.
 
 Real students never get a password: they sign in with a single-use link sent to their @sjsu.edu address (F-4). The demo sign-in exists only for review and is switched on by `DEMO_LOGIN=true`.
 The hosted demo runs on a free instance: the first visit after a quiet period can take about a minute to wake up, and data resets on each restart.

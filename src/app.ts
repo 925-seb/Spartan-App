@@ -48,6 +48,10 @@ export function createApp(deps: Deps) {
     res.locals.flash = typeof req.query.flash === "string" ? req.query.flash : null;
     res.locals.ssoEnabled = deps.config.sso.enabled;
     res.locals.demoEnabled = deps.config.demo.enabled;
+    res.locals.demo = { email: deps.config.demo.email, password: deps.config.demo.password };
+    res.locals.isDemo = deps.config.demo.enabled && req.user?.email === deps.config.demo.email;
+    // Without SMTP in production, verification emails cannot go out: say so on the register page.
+    res.locals.emailUnavailable = !deps.config.smtpUrl && deps.config.secureCookies;
     next();
   });
   app.use(csrfCheck);
