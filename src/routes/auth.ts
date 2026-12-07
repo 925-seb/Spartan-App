@@ -7,7 +7,8 @@ import { track } from "../domain/metrics.js";
 import { verificationEmail } from "../services/mailer.js";
 import { createSession, COOKIE } from "../services/auth.js";
 import { verifyPassword } from "../services/password.js";
-import { ensureDemoAccount } from "../domain/demo.js";
+import { ensureDemoAccount, seedDemoStudents } from "../domain/demo.js";
+import { deleteUser } from "../domain/profile.js";
 
 export function authRoutes({ db, config, clock, mailer }: Deps) {
   const r = Router();
@@ -34,6 +35,25 @@ export function authRoutes({ db, config, clock, mailer }: Deps) {
     if (!config.demo.enabled) return res.redirect(303, "/register");
     if (req.user?.verified) return res.redirect(303, "/dashboard");
     res.render("login", { title: "Sign in", error: null, email: "" });
+  });
+
+  /** One-click demo mode: signs into the shared demo account without typing credentials. */
+  r.post("/demo", (_req, res) => {
+    if (!config.demo.enabled) return res.redirect(303, "/register");
+    seedDemoStudents(db, clock);
+    const id = ensureDemoAccount(db, clock, config);
+    startSession(res, id);
+    res.redirect(303, "/dashboard?flash=" + encodeURIComponent("You're in demo mode. Look around: every screen is unlocked."));
+  });
+
+  /** Put the demo account back to its starting profile (another reviewer may have changed it). */
+  r.post("/demo/reset", (req, res) => {
+    if (!config.demo.enabled || req.user?.email !== config.demo.email) return res.redirect(303, "/");
+    deleteUser(db, req.user.id);
+    seedDemoStudents(db, clock);
+    const id = ensureDemoAccount(db, clock, config);
+    startSession(res, id);
+    res.redirect(303, "/dashboard?flash=" + encodeURIComponent("Demo account reset to its starting profile."));
   });
 
   r.post("/login", (req, res) => {

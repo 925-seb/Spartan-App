@@ -33,6 +33,8 @@
   <fieldset>
     <legend>Privacy</legend>
     <label class="check"><input type="checkbox" name="matching_opt_in" <%= profile.matching_opt_in || profile.matching_opt_in === undefined ? 'checked' : '' %>> Include me in other students' matches</label>
+    <label class="check" id="messaging"><input type="checkbox" name="messaging_opt_in" <%= profile.messaging_opt_in ? 'checked' : '' %>> Let students I'm matched with send me direct messages</label>
+    <p class="muted small">Off by default. Only matched students who also turned messages on can write to you. You can block or report anyone.</p>
     <label class="check"><input type="checkbox" name="show_name" <%= profile.show_name ? 'checked' : '' %>> Show my name to matches</label>
     <label class="check"><input type="checkbox" name="show_major" <%= profile.show_major ? 'checked' : '' %>> Show my major to matches</label>
     <label class="check"><input type="checkbox" name="show_type" <%= profile.show_type ? 'checked' : '' %>> Show whether I'm first-year or transfer</label>

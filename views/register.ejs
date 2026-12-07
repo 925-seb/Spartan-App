@@ -9,6 +9,7 @@
   <h1>Join Spartan App</h1>
   <% if (session) { %><p class="tag">Orientation session: <%= session.name %></p><% } %>
   <p>Verify that you are an SJSU student. We'll email you a one-time link.</p>
+  <% if (emailUnavailable) { %><div class="notice info">Email sign-in isn't switched on for this pilot server yet, so no link will arrive. <% if (demoEnabled) { %><a href="/login">Use demo mode</a> to explore the app.<% } %></div><% } %>
   <% if (error) { %><div class="notice error" role="alert"><%= error %></div><% } %>
   <form method="post" action="/register" class="stack">
     <label for="email">SJSU email</label>
@@ -16,7 +17,7 @@
     <% if (session) { %><input type="hidden" name="session" value="<%= session.code %>"><% } %>
     <button class="btn primary">Send verification link</button>
   </form>
-  <% if (demoEnabled) { %><p class="muted">Reviewing the app? <a href="/login">Sign in with the demo account</a>.</p><% } %>
+  <% if (demoEnabled) { %><form method="post" action="/demo" class="stack mt"><button class="btn gold">Try the demo instead (no sign-up)</button></form><% } %>
   <% if (ssoEnabled) { %><p class="muted">or <a href="/auth/sso">sign in with SJSU SSO</a></p><% } %>
 <% } %>
 </section>

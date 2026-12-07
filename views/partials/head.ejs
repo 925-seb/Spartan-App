@@ -15,16 +15,26 @@
   <nav aria-label="Main">
     <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">Home</a>
     <a href="/peers" class="<%= path.startsWith('/peers') ? 'active' : '' %>">Discover Peers</a>
+    <a href="/messages" class="<%= path.startsWith('/messages') ? 'active' : '' %>">Messages<% if (unread) { %> <span class="count"><%= unread %></span><% } %></a>
     <a href="/recommended" class="<%= path === '/recommended' ? 'active' : '' %>">For You</a>
     <a href="/resources" class="<%= path.startsWith('/resources') ? 'active' : '' %>">Resources</a>
     <a href="/profile" class="<%= path.startsWith('/profile') ? 'active' : '' %>">Profile</a>
     <% if (user.role === 'leader' || user.role === 'admin') { %><a href="/leader" class="<%= path.startsWith('/leader') ? 'active' : '' %>">Orientation</a><% } %>
-    <% if (user.role === 'admin') { %><a href="/admin/resources">Directory</a><a href="/admin/pilot">Pilot</a><% } %>
+    <% if (user.role === 'admin') { %><a href="/admin/resources">Directory</a><a href="/admin/reports">Reports</a><a href="/admin/pilot">Pilot</a><% } %>
     <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Sign out</button></form>
   </nav>
   <% } else if (demoEnabled) { %>
   <nav aria-label="Account"><a href="/login">Sign in</a></nav>
   <% } %>
 </header>
+<% if (isDemo) { %>
+<div class="demo-bar" role="status">
+  <span><strong>Demo mode</strong> · shared demo account with fake classmates. Anyone with the demo login sees the same data.</span>
+  <span class="demo-actions">
+    <form method="post" action="/demo/reset" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Reset demo</button></form>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link">Exit demo</button></form>
+  </span>
+</div>
+<% } %>
 <main id="main" class="container">
 <% if (flash) { %><div class="notice success" role="status"><%= flash %></div><% } %>

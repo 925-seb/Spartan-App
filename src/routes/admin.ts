@@ -3,6 +3,7 @@ import type { Deps } from "../app.js";
 import { requireRole } from "../services/auth.js";
 import { listAll, getResource, validateResource, upsertResource, setArchived } from "../domain/resources.js";
 import { pilotReport } from "../domain/metrics.js";
+import { openReports, resolveReport } from "../domain/messaging.js";
 
 /** US-08 / UC-7 Manage resource directory (Directory Administrator). */
 export function adminRoutes({ db, clock }: Deps) {
@@ -49,6 +50,13 @@ export function adminRoutes({ db, clock }: Deps) {
 
   /** Pilot measurement dashboard for KR1 (activity) and KR2 (relevance, PM-1). */
   r.get("/pilot", (_req, res) => res.render("admin/pilot", { title: "Pilot metrics", report: pilotReport(db) }));
+
+  /** F-9 safety: review reported messages; optionally pause the sender's messaging. */
+  r.get("/reports", (_req, res) => res.render("admin/reports", { title: "Message reports", reports: openReports(db) }));
+  r.post("/reports/:id", (req, res) => {
+    resolveReport(db, Number(req.params.id), req.body.suspend === "1");
+    res.redirect(303, "/admin/reports");
+  });
 
   return r;
 }

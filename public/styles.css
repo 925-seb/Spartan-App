@@ -69,3 +69,20 @@ legend { font-weight: 700; padding: 0 6px; }
 code { background: #eef3f9; padding: 2px 6px; border-radius: 6px; font-size: .85rem; word-break: break-all; }
 @media (max-width: 600px) { .match { flex-direction: column; align-items: flex-start; } .match-side { align-items: flex-start; flex-direction: row; } .hero h1 { font-size: 1.9rem; } }
 .skip-row { margin-top: 16px; }
+.mt { margin-top: 12px; }
+.btn.gold { background: var(--gold); border-color: var(--gold); color: var(--blue-dark); } .btn.gold:hover { background: #d29812; }
+.demo-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 8px 24px; background: #fdf3dc; color: #5c3f00; border-bottom: 1px solid #f1d9a0; font-size: .92rem; }
+.demo-bar .link { color: #5c3f00; font-weight: 600; } .demo-actions { display: flex; gap: 14px; }
+.demo-creds { background: #fdf3dc; border: 1px solid #f1d9a0; border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.demo-creds p { margin: 0 0 8px; }
+.small { font-size: .85rem; margin: 0 0 6px 26px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: var(--blue-dark); font-size: .78rem; font-weight: 700; text-align: center; }
+.convo { padding: 0; } .convo-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; color: inherit; text-decoration: none; }
+.thread { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.bubble { max-width: 75%; padding: 10px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.bubble p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.mine { align-self: flex-end; background: var(--blue); color: #fff; border-color: var(--blue); }
+.bubble.mine .meta { color: #dbe8f7; } .bubble .meta { font-size: .75rem; color: var(--muted); }
+.report summary { font-size: .78rem; color: var(--muted); cursor: pointer; margin-top: 4px; }
+.composer textarea { resize: vertical; }

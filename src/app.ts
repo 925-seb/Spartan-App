@@ -9,6 +9,7 @@ import type { Mailer } from "./services/mailer.js";
 import { loadSession, csrfCheck } from "./services/auth.js";
 import { INTERESTS, CATEGORIES, interestLabel } from "./interests.js";
 import { MSG } from "./domain/messages.js";
+import { unreadCount } from "./domain/messaging.js";
 import { authRoutes } from "./routes/auth.js";
 import { studentRoutes } from "./routes/student.js";
 import { adminRoutes } from "./routes/admin.js";
@@ -48,6 +49,11 @@ export function createApp(deps: Deps) {
     res.locals.flash = typeof req.query.flash === "string" ? req.query.flash : null;
     res.locals.ssoEnabled = deps.config.sso.enabled;
     res.locals.demoEnabled = deps.config.demo.enabled;
+    res.locals.demo = { email: deps.config.demo.email, password: deps.config.demo.password };
+    res.locals.unread = req.user?.verified ? unreadCount(deps.db, req.user.id) : 0;
+    res.locals.isDemo = deps.config.demo.enabled && req.user?.email === deps.config.demo.email;
+    // Without SMTP in production, verification emails cannot go out: say so on the register page.
+    res.locals.emailUnavailable = !deps.config.smtpUrl && deps.config.secureCookies;
     next();
   });
   app.use(csrfCheck);
